@@ -3,7 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="DevExtreme.AspNet.Data" Version="6.0.0-beta" />
+    <PackageVersion Include="DevExtreme.AspNet.Data" Version="6.0.0" />
     <PackageVersion Include="System.Drawing.Common" Version="10.0.8" />
   </ItemGroup>
   <!-- The packages of the DemoExample application, besides DevExpress -->
