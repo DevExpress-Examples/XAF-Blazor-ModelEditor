@@ -4,7 +4,7 @@
     <BuildType Name="EasyTest" />
     <BuildType Name="Release" />
   </Configurations>
-  <Project Path="DemoExample.Blazor.Server/DemoExample.Blazor.Server.csproj" />
-  <Project Path="DemoExample.Module/DemoExample.Module.csproj" />
+  <Project Path="DemoExample/DemoExample.Blazor.Server/DemoExample.Blazor.Server.csproj" />
+  <Project Path="DemoExample/DemoExample.Module/DemoExample.Module.csproj" />
   <Project Path="DevExpress.ExpressApp.ModelEditor.Blazor/DevExpress.ExpressApp.ModelEditor.Blazor.csproj" />
 </Solution>

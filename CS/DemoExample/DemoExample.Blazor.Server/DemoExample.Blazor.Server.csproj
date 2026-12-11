@@ -28,6 +28,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\DemoExample.Module\DemoExample.Module.csproj" />
-    <ProjectReference Include="..\DevExpress.ExpressApp.ModelEditor.Blazor\DevExpress.ExpressApp.ModelEditor.Blazor.csproj" />
+    <ProjectReference Include="..\..\DevExpress.ExpressApp.ModelEditor.Blazor\DevExpress.ExpressApp.ModelEditor.Blazor.csproj" />
   </ItemGroup>
 </Project>
