@@ -1,0 +1,36 @@
+﻿@inject DevExpress.ExpressApp.Blazor.Services.IXafLayoutDirectionService LayoutDirection
+<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@LayoutDirection.Direction">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <!-- meta name="theme-color" content="#000000" -->
+    <HeadOutlet />
+    <PageTitle>DemoExample</PageTitle>
+    <base href="/" />
+    <ImportMap />
+    <BootstrapThemeLink />
+    <link href="@Assets["_content/DevExpress.ExpressApp.Blazor/styles.css"]" rel="stylesheet" />
+    <link href="@Assets["css/site.css"]" rel="stylesheet" />
+    <link href="@Assets["DemoExample.Blazor.Server.styles.css"]" rel="stylesheet" />
+    @DxResourceManager.RegisterScripts()
+</head>
+<body>
+    <SplashScreen Caption="DemoExample" ImagePath="images/SplashScreen.svg" />
+    <app class="d-none">
+        <Routes @rendermode="InteractiveServerWithoutPrerendering" />
+    </app>
+    <AlertsHandler @rendermode="InteractiveServerWithoutPrerendering" />
+    <div id="blazor-error-ui">
+        <BlazorError />
+    </div>
+    <XafReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+</html>
+@code {
+    public static IComponentRenderMode InteractiveServerWithoutPrerendering { get; } =
+        new InteractiveServerRenderMode(prerender: false);
+}

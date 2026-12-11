@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <Deterministic>false</Deterministic>
+    <AssemblyVersion>1.0.*</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Configurations>Debug;Release;EasyTest</Configurations>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="Model.xafml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Model.xafml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="DevExpress.Drawing.Skia" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.ExpressApp.Blazor" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.ExpressApp.CodeAnalysis" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.ExpressApp.Validation.Blazor" VersionOverride="26.2.3" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild">
+      <ExcludeAssets>contentFiles</ExcludeAssets>
+    </PackageReference>
+    
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DemoExample.Module\DemoExample.Module.csproj" />
+    <ProjectReference Include="..\DevExpress.ExpressApp.ModelEditor.Blazor\DevExpress.ExpressApp.ModelEditor.Blazor.csproj" />
+  </ItemGroup>
+</Project>

@@ -311,3 +311,6 @@ TesterMetadata.xml
 package-lock.json
 
 .angular/
+
+# The copies the Model Editor makes before it saves Model.xafml at design time
+ModelEditorBackups/
