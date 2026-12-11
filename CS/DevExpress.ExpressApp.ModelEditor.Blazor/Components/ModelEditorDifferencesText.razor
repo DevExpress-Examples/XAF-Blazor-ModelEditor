@@ -1,0 +1,24 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorDifferencesTextBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+@{ Rendering(); }
+<div @ref="Element">
+    @if(Window.Text != null) {
+        <DxMemo Text="@Window.Text" ReadOnly="true" Rows="@Rows" SizeMode="SizeMode.Small" CssClass="xaf-me-differences" />
+    }
+    else {
+        List<string> aspects = Window.GetAspectsWithTexts(Aspects).ToList();
+        <div class="xaf-me-differences-none" role="status">
+            <div>@Window.NoneText</div>
+            @if(aspects.Count > 0) {
+                <div>
+                    @Window.InLanguagesText
+                    @foreach(string aspect in aspects) {
+                        <DxButton Text="@aspect" RenderStyle="ButtonRenderStyle.Link" SizeMode="SizeMode.Small" CssClass="xaf-me-differences-language-link" Click="@(() => ShowIn.InvokeAsync(aspect))" />
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

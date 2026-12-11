@@ -1,0 +1,12 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorImagePickerDetailsBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+@{
+    string? modelValue = Picker.ModelValue;
+}
+<div class="xaf-me-gallery-details">
+    @if(!string.IsNullOrEmpty(modelValue)) {
+        <div class="xaf-me-gallery-details-name" title="@modelValue">@modelValue</div>
+    }
+</div>

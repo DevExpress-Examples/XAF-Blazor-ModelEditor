@@ -1,0 +1,27 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorColorEditorBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+@{
+    string? hexColor = HexColor;
+}
+<div class="xaf-me-color-editor">
+    <div class="xaf-me-value-row">
+        <div class="color xaf-combobox-coloritem xaf-me-color-swatch" data-dx-style="@(hexColor != null ? "background-color: " + hexColor : null)"></div>
+        <DxTextBox Text="@Row.Text" aria-label="@Row.Name" TextChanged="@((string text) => Context.SetText(text))" BindValueMode="BindValueMode.OnLostFocus" SizeMode="SizeMode.Small" CssClass="xaf-me-value-text">
+            <Buttons>
+                <DxEditorButton IconCssClass="@(PaletteVisible ? "xaf-me-dropdown-close" : "xaf-me-dropdown-open")" Tooltip="@ModelEditorTexts.ColorPalette" Click="@(_ => TogglePalette())" />
+            </Buttons>
+        </DxTextBox>
+    </div>
+    @if(PaletteVisible) {
+        <div class="xaf-me-dropdown-panel xaf-me-color-palette">
+            <DxColorPalette Value="@hexColor" ValueChanged="@((string value) => OnPaletteValueChanged(value))" ShowNoColorTile="true" SizeMode="SizeMode.Small">
+                <Groups>
+                    <DxColorPaletteGroup Colors="@DxColorPalettePresets.GetPalette(ColorPalettePresetType.Universal)" />
+                    <DxColorPaletteGroup Colors="@DxColorPalettePresets.GetPalette(ColorPalettePresetType.UniversalGradient)" />
+                </Groups>
+            </DxColorPalette>
+        </div>
+    }
+</div>

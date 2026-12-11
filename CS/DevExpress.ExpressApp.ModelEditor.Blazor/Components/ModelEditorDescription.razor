@@ -1,0 +1,7 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorDescriptionBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+@if(!string.IsNullOrEmpty(Text)) {
+    <div class="xaf-me-description">@ToMarkup(Text)</div>
+}

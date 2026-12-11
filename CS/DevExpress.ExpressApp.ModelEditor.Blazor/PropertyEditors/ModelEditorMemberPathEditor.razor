@@ -1,0 +1,20 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorMemberPathEditorBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+<div class="xaf-me-member-path">
+    <DxTextBox Text="@Row.Text" aria-label="@Row.Name" TextChanged="@((string text) => Context.SetText(text))" BindValueMode="BindValueMode.OnLostFocus" SizeMode="SizeMode.Small">
+        <Buttons>
+            <DxEditorButton IconCssClass="@(DropDownVisible ? "xaf-me-dropdown-close" : "xaf-me-dropdown-open")" Tooltip="@ModelEditorTexts.MemberTree" Click="@(_ => ToggleDropDown())" />
+        </Buttons>
+    </DxTextBox>
+    @if(DropDownVisible) {
+        <div class="xaf-me-dropdown-panel xaf-me-member-tree">
+            <DxTreeView Data="@Roots" LoadChildNodesOnDemand="true" SizeMode="SizeMode.Small" NodeClick="@(args => OnNodeClick(args.NodeInfo.DataItem))">
+                <DataMappings>
+                    <DxTreeViewDataMapping Text="@nameof(ModelEditorMemberTreeItem.Name)" Children="@nameof(ModelEditorMemberTreeItem.Children)" HasChildren="@nameof(ModelEditorMemberTreeItem.HasChildren)" />
+                </DataMappings>
+            </DxTreeView>
+        </div>
+    }
+</div>

@@ -1,0 +1,77 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorSearchBase
+@using DevExpress.Blazor.Internal
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+<div class="@(Roots.Count == 0 ? "xaf-me-search" : SchemaVisible ? "xaf-me-search xaf-me-search-open xaf-me-search-with-schema" : "xaf-me-search xaf-me-search-open")">
+    <div class="xaf-me-search-bar">
+        <div class="xaf-me-search-box-keys" @onkeydown="@OnKeyDownAsync">
+            <DxTextBox Text="@BoxText" TextChanged="@OnBoxTextChanged" BindValueMode="BindValueMode.OnInput" NullText="@ModelEditorTexts.SearchNodes" aria-label="@ModelEditorTexts.SearchNodes"
+                       SizeMode="SizeMode.Small" CssClass="xaf-me-search-box" />
+        </div>
+        @if(Searching) {
+            <span class="xaf-me-search-count" role="status">@ModelEditorTexts.SearchingNodes</span>
+        }
+        else if(Roots.Count > 0) {
+            <span class="@(Outdated ? "xaf-me-search-count xaf-me-search-outdated" : "xaf-me-search-count")" role="status" title="@(Outdated ? ModelEditorTexts.SearchOutdated : null)">
+                @(Matches.Count > 0 ? ModelEditorTexts.FormatFoundNodes(Matches.Count) : ModelEditorTexts.NoNodesFound)
+            </span>
+            @if(Outdated) {
+                <DxButton Text="↻" RenderStyle="ButtonRenderStyle.Link" SizeMode="SizeMode.Small" Click="@RefreshSearchAsync" title="@ModelEditorTexts.SearchOutdated" aria-label="@ModelEditorTexts.SearchOutdated" CssClass="xaf-me-search-refresh" />
+            }
+        }
+        <DxButton Text="@ModelEditorTexts.ModelSchema" RenderStyle="@(SchemaFiltered ? ButtonRenderStyle.Primary : ButtonRenderStyle.Secondary)"
+                  RenderStyleMode="@(SchemaVisible ? ButtonRenderStyleMode.Contained : ButtonRenderStyleMode.Outline)" SizeMode="SizeMode.Small"
+                  Click="@ToggleSchema" title="@ModelEditorTexts.ModelSchemaHint" CssClass="xaf-me-search-schema-toggle" />
+        @if(BoxText.Length > 0 || Roots.Count > 0) {
+            <DxButton Text="×" RenderStyle="ButtonRenderStyle.Link" SizeMode="SizeMode.Small" Click="@CloseAsync" title="@ModelEditorTexts.CloseSearch" aria-label="@ModelEditorTexts.CloseSearch" CssClass="xaf-me-search-close" />
+        }
+    </div>
+    @if(SchemaVisible) {
+        <div class="xaf-me-search-schema">
+            <DxTreeList @ref="SchemaTreeList" Data="@SchemaRoots" HasChildrenFieldName="@nameof(ModelEditorSchemaNode.HasChildren)" ChildrenLoadingOnDemand="@LoadSchemaChildrenAsync"
+                        VirtualScrollingEnabled="true" SizeMode="SizeMode.Small" CssClass="xaf-me-treelist">
+                <Columns>
+                    <DxTreeListDataColumn FieldName="@nameof(ModelEditorSchemaNode.Name)" AllowSort="false">
+                        <CellDisplayTemplate Context="cell">
+                            @{
+                                ModelEditorSchemaNode type = (ModelEditorSchemaNode)cell.DataItem;
+                            }
+                            <label class="xaf-me-search-type">
+                                <input type="checkbox" checked="@IsChecked(type)" @onchange="@(args => OnCheckedAsync(type, args))" />
+                                @type.Name
+                            </label>
+                        </CellDisplayTemplate>
+                    </DxTreeListDataColumn>
+                </Columns>
+            </DxTreeList>
+        </div>
+    }
+    @if(Roots.Count > 0) {
+        <div class="xaf-me-search-results" @onkeydown="@OnResultKeyDownAsync">
+            <DxTreeList @key="Roots" @ref="ResultsTreeList" Data="@Roots" ChildrenLoading="@LoadResultChildren" AutoExpandAllNodes="true"
+                        VirtualScrollingEnabled="true" CustomizeElement="@CustomizeResultElement" SizeMode="SizeMode.Small" CssClass="xaf-me-treelist">
+                <Columns>
+                    <DxTreeListDataColumn FieldName="@nameof(ModelEditorSearchItem.Text)" AllowSort="false">
+                        <CellDisplayTemplate Context="cell">
+                            @{
+                                ModelEditorSearchItem item = (ModelEditorSearchItem)cell.DataItem;
+                                string itemText = item.Text ?? string.Empty;
+                                int start = item.IsMatch && Text.Length > 0 ? itemText.IndexOf(Text, StringComparison.OrdinalIgnoreCase) : -1;
+                            }
+                            <div class="xaf-me-search-item" @onclick="@(() => ChooseAsync(item))">
+                                <DxImage IconUrl="@GetImageUrl(item.ImageName)" CssClass="xaf-me-icon" />
+                                @if(start >= 0) {
+                                    <span>@(itemText[..start])<mark class="xaf-me-search-match">@(itemText[start..(start + Text.Length)])</mark>@(itemText[(start + Text.Length)..])</span>
+                                }
+                                else {
+                                    <span class="@(item.IsMatch ? null : "xaf-me-search-above")">@itemText</span>
+                                }
+                            </div>
+                        </CellDisplayTemplate>
+                    </DxTreeListDataColumn>
+                </Columns>
+            </DxTreeList>
+        </div>
+    }
+</div>

@@ -1,0 +1,67 @@
+﻿@page "/ModelEditorStart"
+@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Pages
+@inherits PageBase
+@using System.Linq
+@using DevExpress.ExpressApp.Blazor.Pages
+@using DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@using DevExpress.ExpressApp.Blazor.Services
+@using DevExpress.ExpressApp.Security
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.Extensions.Options
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+@if(authenticated) {
+    <link rel="stylesheet" href="@ModelEditorPageAddress.StylesheetPath" />
+    if(projects == null) {
+        <div class="xaf-me-access-error">@ModelEditorTexts.DesignTimeOff</div>
+    }
+    else {
+        <div class="xaf-me-start">
+            <h1 class="xaf-me-start-title">@ModelEditorTexts.DesignTimeStartTitle</h1>
+            <div class="xaf-me-start-project">@projects.ApplicationFolder</div>
+            <div class="xaf-me-start-items">
+                <button type="button" class="xaf-me-start-item" @onclick="@(() => Open(string.Empty))">@ModelEditorTexts.DesignTimeRunApplication</button>
+                @if(editApplicationModel) {
+                    <button type="button" class="xaf-me-start-item" @onclick="@(() => Open(ModelEditorPageAddress.GetPageAddress(null, ModelEditorPageAddress.StartPagePath, ModelEditorPageTarget.ForLayer(ModelEditorLayer.ApplicationLayerId))))">@ModelEditorTexts.DesignTimeEditApplicationModel</button>
+                }
+                <button type="button" class="xaf-me-start-item" @onclick="@(() => Open(ModelEditorPageAddress.GetPageAddress(null, ModelEditorPageAddress.StartPagePath)))">@ModelEditorTexts.DesignTimeEditUserSettings</button>
+                @if(editApplicationModel) {
+                    @foreach(string module in projects.ModuleFolders.Keys.OrderBy(name => name, StringComparer.OrdinalIgnoreCase)) {
+                        <button type="button" class="xaf-me-start-item" @onclick="@(() => Open(ModelEditorPageAddress.GetPageAddress(null, ModelEditorPageAddress.StartPagePath, ModelEditorPageTarget.ForModule(module))))">@ModelEditorTexts.FormatDesignTimeEditModuleModel(module)</button>
+                    }
+                }
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Inject]
+    internal ModelEditorDesignTime DesignTime { get; set; } = null!;
+    [Inject]
+    NavigationManager NavigationManager { get; set; } = null!;
+    [Inject]
+    internal IPrincipalProvider PrincipalProvider { get; set; } = null!;
+    [Inject]
+    IXafApplicationLogonService XafApplicationLogonService { get; set; } = null!;
+    [Inject]
+    IOptions<DevExpress.ExpressApp.ModelEditor.Blazor.ModelEditorOptions> EditorOptions { get; set; } = null!;
+    [Inject]
+    AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
+    ModelEditorProjects? projects;
+    bool authenticated;
+    bool editApplicationModel;
+
+    protected override void OnInitialized() {
+        base.OnInitialized();
+        authenticated = PrincipalProvider.IsAuthenticated();
+        if(!authenticated) {
+            XafApplicationLogonService.Challenge();
+            return;
+        }
+        projects = DesignTime.GetProjects(AuthenticationStateProvider);
+        editApplicationModel = EditorOptions.Value.EnableApplicationModelEditing != false;
+    }
+    void Open(string address) {
+        NavigationManager.NavigateTo(address, forceLoad: true);
+    }
+}

@@ -1,0 +1,82 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorImagePickerBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+<DxPopup Visible="true"
+         VisibleChanged="@OnVisibleChanged"
+         HeaderText="@ModelEditorTexts.Images"
+         Width="min(76rem, 95vw)"
+         Height="min(50rem, 92vh)"
+         CloseOnEscape="true"
+         CloseOnOutsideClick="false"
+         ShowFooter="true"
+         Shown="@(_ => OnShown())"
+         CssClass="xaf-me-gallery-popup">
+    <BodyContentTemplate>
+        <div class="xaf-me-gallery">
+            <DxTabs ActiveTabIndex="@(Model.IsIconsPage ? 0 : 1)" ActiveTabIndexChanged="@((int index) => SetPage(index == 0))" CssClass="xaf-me-gallery-tabs">
+                <DxTab Text="@ModelEditorTexts.DevExpressIcons" />
+                <DxTab Text="@ModelEditorTexts.OtherIcons" />
+            </DxTabs>
+            <div class="xaf-me-gallery-body">
+                <div class="xaf-me-gallery-filters">
+                    <div class="xaf-me-gallery-filter-title">@ModelEditorTexts.ImageSet</div>
+                    <DxListBox TData="ModelEditorImagePickerOption<Enum>" TValue="ModelEditorImagePickerOption<Enum>" Data="@SetOptions" Value="@SelectedSet" ValueChanged="@((ModelEditorImagePickerOption<Enum>? option) => SetSet(option))"
+                               TextFieldName="@nameof(ModelEditorImagePickerOption<string>.Text)" CssClass="xaf-me-gallery-list-box" />
+                    @if(Model.IsIconsPage) {
+                        <div class="xaf-me-gallery-filter-title">@ModelEditorTexts.ImageSizes</div>
+                        <DxListBox TData="ModelEditorImagePickerOption<int>" TValue="ModelEditorImagePickerOption<int>" Data="@SizeOptions" Value="@SelectedSize" ValueChanged="@((ModelEditorImagePickerOption<int>? option) => SetSize(option))"
+                                   TextFieldName="@nameof(ModelEditorImagePickerOption<string>.Text)" CssClass="xaf-me-gallery-list-box xaf-me-gallery-sizes" />
+                    }
+                    else if(Model.HasPictureFilters) {
+                        <div class="xaf-me-gallery-filter-title">@ModelEditorTexts.ImageSizes</div>
+                        <DxComboBox TData="ModelEditorImagePickerOption<string>" TValue="ModelEditorImagePickerOption<string>" Data="@PictureSizeOptions" Value="@SelectedPictureSize" ValueChanged="@((ModelEditorImagePickerOption<string> option) => SetPictureSize(option))"
+                                    TextFieldName="@nameof(ModelEditorImagePickerOption<string>.Text)" CssClass="xaf-me-gallery-sizes" />
+                        <div class="xaf-me-gallery-filter-title">@ModelEditorTexts.ImageCollection</div>
+                        <DxComboBox TData="ModelEditorImagePickerOption<string>" TValue="ModelEditorImagePickerOption<string>" Data="@CollectionOptions" Value="@SelectedCollection" ValueChanged="@((ModelEditorImagePickerOption<string> option) => SetCollection(option))"
+                                    TextFieldName="@nameof(ModelEditorImagePickerOption<string>.Text)" CssClass="xaf-me-gallery-collections" />
+                    }
+                    <ModelEditorImagePickerDetails Picker="@this" />
+                </div>
+                <div class="xaf-me-gallery-main">
+                    <DxTextBox @ref="SearchBox" Text="@Model.Search" TextChanged="@((string text) => SetSearch(text))" BindValueMode="BindValueMode.OnInput" InputDelay="250"
+                               NullText="@ModelEditorTexts.SearchImages" ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" CssClass="xaf-me-gallery-search" />
+                    <div class="xaf-me-gallery-list" @ref="ListElement">
+                        <DxGrid Data="@Rows"
+                                VirtualScrollingEnabled="true"
+                                CustomizeElement="@CustomizeGridElement"
+                                CssClass="xaf-me-gallery-grid">
+                            <Columns>
+                                <DxGridDataColumn FieldName="@nameof(ModelEditorImagePickerRow.Category)" CellDisplayTemplate="@CellTemplate" />
+                            </Columns>
+                            <EmptyDataAreaTemplate Context="empty">
+                                <div class="xaf-me-hint">@ModelEditorTexts.NoImagesFound</div>
+                            </EmptyDataAreaTemplate>
+                        </DxGrid>
+                    </div>
+                </div>
+                <div class="xaf-me-gallery-categories">
+                    <div class="xaf-me-gallery-filter-title">@ModelEditorTexts.ImageCategory</div>
+                    <div class="xaf-me-gallery-categories-list">
+                        <DxCheckBox T="bool?" Checked="@Model.AllCategoriesChecked" CheckedChanged="@((bool? value) => SetAllCategories(value))">@ModelEditorTexts.AllCategories</DxCheckBox>
+                        @foreach(string category in Model.Categories) {
+                            <DxCheckBox Checked="@Model.IsCategoryChecked(category)" CheckedChanged="@((bool isChecked) => SetCategory(category, isChecked))">@category</DxCheckBox>
+                        }
+                    </div>
+                </div>
+            </div>
+            <ModelEditorImagePickerHover Picker="@this" />
+        </div>
+    </BodyContentTemplate>
+    <FooterContentTemplate Context="footer">
+        <div class="xaf-me-gallery-footer">
+            @if(Model.IsIconsPage) {
+                <div class="xaf-me-gallery-respect" title="@ModelEditorTexts.RespectGlobalThemingHint">
+                    <DxCheckBox Checked="@Model.RespectGlobalTheming" CheckedChanged="@((bool value) => SetRespect(value))">@ModelEditorTexts.RespectGlobalTheming</DxCheckBox>
+                </div>
+            }
+            <DxButton Text="@ModelEditorTexts.DialogOk" RenderStyle="ButtonRenderStyle.Primary" Click="@PickSelected" />
+            <DxButton Text="@ModelEditorTexts.DialogCancel" RenderStyle="ButtonRenderStyle.Secondary" Click="@Close" />
+        </div>
+    </FooterContentTemplate>
+</DxPopup>

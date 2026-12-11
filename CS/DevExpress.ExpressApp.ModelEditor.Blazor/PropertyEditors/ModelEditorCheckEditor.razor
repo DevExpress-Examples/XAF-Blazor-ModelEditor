@@ -1,0 +1,8 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorPropertyEditorBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+<DxCheckBox T="bool?" Checked="@(Row.Value as bool?)" aria-label="@Row.Name"
+            CheckedChanged="@((bool? value) => Context.SetValue(Row.IsNullable ? value : (object)(value ?? false)))"
+            AllowIndeterminateStateByClick="@Row.IsNullable"
+            Enabled="@(!Row.IsReadOnly)" />

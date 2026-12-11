@@ -1,0 +1,45 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorPropertyTableRowBase
+@using DevExpress.Blazor.Internal
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+@{ Rendering(); }
+<tr class="@RowClass" id="@(Highlighted ? ModelEditorPropertyPanelBase.HighlightedRowId : null)" tabindex="-1" @onfocusin="@ShowDescriptionOnFocus">
+    <td class="xaf-me-name">
+        <span class="xaf-me-name-mark">
+            @{
+                (string? markImage, string? markText) = GetNameMark(Row);
+            }
+            @if(markImage != null) {
+                <span title="@markText"><DxImage IconUrl="@GetImageUrl(markImage)" CssClass="xaf-me-icon" AltText="@markText" /></span>
+            }
+        </span>
+        @if(Row.CalculatedSourcePath != null) {
+            <span class="xaf-me-link" role="link" tabindex="0" @onclick="@GoToCalculatedSourceAsync" @onkeydown="@OnCalculatedSourceKeyDownAsync">@Row.Name</span>
+        }
+        else {
+            @Row.Name
+        }
+    </td>
+    <td class="xaf-me-value">
+        <DynamicComponent Type="@ModelEditorPropertyEditorRegistry.Default.GetEditorType(Row)" Parameters="@EditorParameters" />
+        @foreach(string message in Row.Errors) {
+            <div class="xaf-me-error">@message</div>
+        }
+    </td>
+    <td class="xaf-me-goto">
+        @if(Row.CriteriaObjectType != null) {
+            <DxButton Text="…" RenderStyle="ButtonRenderStyle.Link" SizeMode="SizeMode.Small" Click="@EditCriteria" title="@ModelEditorTexts.EditCriteria" aria-label="@ModelEditorTexts.EditCriteria" />
+        }
+        else if(Row.ValueNodePath != null) {
+            <DxButton RenderStyle="ButtonRenderStyle.Link" SizeMode="SizeMode.Small" Click="@GoToValueAsync" title="@ModelEditorTexts.GoToNode">
+                <DxImage IconUrl="@GetImageUrl(ModelEditorImageNames.GoToNode)" CssClass="xaf-me-icon" AltText="@ModelEditorTexts.GoToNode" />
+            </DxButton>
+        }
+    </td>
+    <td class="xaf-me-clear">
+        @if(Row.CanClear) {
+            <DxButton Text="×" RenderStyle="ButtonRenderStyle.Link" SizeMode="SizeMode.Small" Click="@ClearValueAsync" title="@ModelEditorTexts.ClearValue" aria-label="@ModelEditorTexts.ClearValue" />
+        }
+    </td>
+</tr>

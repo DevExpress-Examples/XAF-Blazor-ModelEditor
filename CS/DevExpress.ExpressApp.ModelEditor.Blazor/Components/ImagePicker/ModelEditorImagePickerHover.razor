@@ -1,0 +1,58 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorImagePickerHoverBase
+@using DevExpress.Blazor.Internal
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+<DxFlyout IsOpen="@(Item != null)"
+          PositionTarget="@Target"
+          Position="FlyoutPosition.Auto"
+          AnimationType="FlyoutAnimationType.None"
+          CloseOnOutsideClick="false"
+          StopOutsideClickPropagation="false"
+          MinWidth="16rem"
+          MaxWidth="28rem"
+          CssClass="xaf-me-gallery-hover">
+    <BodyContentTemplate Context="info">
+        @if(Item != null) {
+            <div class="xaf-me-gallery-hover-name">@Item.Text</div>
+            @foreach(ModelEditorImagePickerNote note in Item.Notes) {
+                <div class="xaf-me-gallery-hover-caption">@note.Caption</div>
+                <div class="xaf-me-gallery-hover-note">@note.Text</div>
+            }
+            @if(Sizes.Count > 0) {
+                <table class="xaf-me-gallery-hover-sizes">
+                    <thead>
+                        <tr>
+                            @if(HasCaptions) {
+                                <th></th>
+                            }
+                            @foreach(int size in Sizes) {
+                                <th>@ModelEditorImagePickerBase.GetSizeCaption(size)</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(ModelEditorImagePickerPreview preview in Previews) {
+                            <tr>
+                                @if(HasCaptions) {
+                                    <th>@preview.Caption</th>
+                                }
+                                @foreach(int size in Sizes) {
+                                    string? url = GetUrl(preview, size);
+                                    <td>
+                                        @if(url != null) {
+                                            <DxImage IconUrl="@url" CssClass="@($"xaf-me-gallery-size-{size}")" />
+                                        }
+                                        else {
+                                            <span class="xaf-me-gallery-hover-missing">&#215;</span>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        }
+    </BodyContentTemplate>
+</DxFlyout>

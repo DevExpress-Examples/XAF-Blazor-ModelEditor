@@ -1,0 +1,10 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorFlagsEditorBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+<div class="xaf-me-flags-editor" role="group" aria-label="@Row.Name">
+    @foreach(Enum flag in Flags) {
+        Enum current = flag;
+        <DxCheckBox T="bool" Checked="@IsSet(current)" CheckedChanged="@((bool set) => OnFlagChanged(current, set))" Enabled="@(!Row.IsReadOnly)">@current</DxCheckBox>
+    }
+</div>

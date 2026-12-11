@@ -1,0 +1,18 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorDifferencesFooterBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+@{ Rendering(); }
+<div class="xaf-me-differences-language">
+    <label for="@InputId">@ModelEditorTexts.DifferencesLanguage</label>
+    <DxComboBox TData="string" TValue="string" Data="@Aspects" Value="@Window.Aspect" ValueChanged="@((string aspect) => ShowIn.InvokeAsync(aspect))"
+                InputId="@InputId" SizeMode="SizeMode.Small">
+        <ItemDisplayTemplate Context="item">
+            <span class="@(Window.Texts.ContainsKey(item.DataItem) ? "xaf-me-differences-language-modified" : null)">@item.DisplayText</span>
+        </ItemDisplayTemplate>
+    </DxComboBox>
+</div>
+@if(Window.Copied != null) {
+    <span class="xaf-me-differences-copied" role="status">@(Window.Copied == true ? ModelEditorTexts.DifferencesCopied : ModelEditorTexts.DifferencesNotCopied)</span>
+}
+<DxButton Text="@ModelEditorTexts.CopyAll" RenderStyle="ButtonRenderStyle.Secondary" CssClass="xaf-me-differences-copy" Enabled="@(Window.Text != null)" Click="@(() => Copy.InvokeAsync())" />

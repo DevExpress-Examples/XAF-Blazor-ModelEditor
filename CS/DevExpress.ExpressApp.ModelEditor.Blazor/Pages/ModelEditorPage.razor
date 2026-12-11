@@ -1,0 +1,85 @@
+﻿@page "/ModelEditor"
+@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Pages
+@inherits PageBase
+@implements IDisposable
+@using DevExpress.ExpressApp.Blazor
+@using DevExpress.ExpressApp.Blazor.Pages
+@using DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@using DevExpress.ExpressApp.Blazor.Services
+@using DevExpress.ExpressApp.Security
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+@if(authenticated) {
+    <link rel="stylesheet" href="@ModelEditorPageAddress.StylesheetPath" />
+}
+
+@if(notSetUp) {
+    <div class="xaf-me-access-error">@ModelEditorTexts.NotSetUp</div>
+}
+else if(authenticated && !reloading) {
+    <XafErrorBoundary FullScreen="true">
+        <DevExpress.ExpressApp.Blazor.Templates.PopupComponent />
+        <ModelEditorComponent InitialPath="@Node" ReturnAddress="@Return" />
+    </XafErrorBoundary>
+}
+
+@code {
+    [Inject]
+    internal IPrincipalProvider PrincipalProvider { get; set; } = null!;
+    [Inject]
+    IXafApplicationLogonService XafApplicationLogonService { get; set; } = null!;
+    [Inject]
+    NavigationManager NavigationManager { get; set; } = null!;
+    [Inject]
+    IXafApplicationProvider ApplicationProvider { get; set; } = null!;
+    [SupplyParameterFromQuery(Name = ModelEditorPageAddress.NodeQueryParameter)]
+    public string? Node { get; set; }
+    [SupplyParameterFromQuery(Name = ModelEditorPageAddress.ReturnQueryParameter)]
+    public string? Return { get; set; }
+    bool authenticated;
+    bool reloading;
+    bool notSetUp;
+    IDisposable? locationChangingRegistration;
+
+    protected override void OnInitialized() {
+        base.OnInitialized();
+        authenticated = PrincipalProvider.IsAuthenticated();
+        if(!authenticated) {
+            XafApplicationLogonService.Challenge();
+            return;
+        }
+        BlazorApplication application = ApplicationProvider.GetApplication();
+        if(ModelEditorApplicationContext.Of(application) == null) {
+            ModelEditorApplicationState? state = ModelEditorApplicationState.Get(application);
+            if(state == null || state.IsSetUpAtPage || ModelEditorPageAddress.IsReloadAddress(NavigationManager.Uri)) {
+                notSetUp = true;
+                return;
+            }
+            reloading = true;
+            DevExpress.ExpressApp.Blazor.Internal.ModelEditorBlazorBridge.SaveModelChangesBeforeLeaving(application);
+            NavigationManager.NavigateTo(ModelEditorPageAddress.GetReloadAddress(Node, Return, ModelEditorPageTarget.FromAddress(NavigationManager.Uri)),
+                new NavigationOptions { ForceLoad = true, ReplaceHistoryEntry = true });
+            return;
+        }
+        locationChangingRegistration = NavigationManager.RegisterLocationChangingHandler(OnLocationChanging);
+    }
+    ValueTask OnLocationChanging(LocationChangingContext context) {
+        string address = NavigationManager.ToAbsoluteUri(context.TargetLocation).ToString();
+        if(!context.IsNavigationIntercepted && address == reloadingTo) {
+            reloadingTo = null;
+            return ValueTask.CompletedTask;
+        }
+        string? relativeAddress = address.StartsWith(NavigationManager.BaseUri, StringComparison.OrdinalIgnoreCase) ? NavigationManager.ToBaseRelativePath(address) : null;
+        ModelEditorApplicationContext? editorContext = ModelEditorApplicationContext.Of(ApplicationProvider.GetApplication());
+        if(relativeAddress == null || !ModelEditorPageAddress.IsModelEditorPath(relativeAddress) || !ModelEditorPageTarget.FromAddress(relativeAddress).SameAs(editorContext?.PageTarget)) {
+            context.PreventNavigation();
+            reloadingTo = address;
+            _ = InvokeAsync(() => NavigationManager.NavigateTo(address, forceLoad: true));
+        }
+        return ValueTask.CompletedTask;
+    }
+    string? reloadingTo;
+    public void Dispose() {
+        locationChangingRegistration?.Dispose();
+        locationChangingRegistration = null;
+    }
+}

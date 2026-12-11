@@ -1,0 +1,41 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorTreeBase
+@using DevExpress.Blazor.Internal
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+<div class="xaf-me-tree-buffers" @oncontextmenu:preventDefault="true">
+    @foreach(TreeListBuffer buffer in Buffers) {
+        <div @key="buffer" @ref="buffer.Element" class="@(buffer == Front ? "xaf-me-tree-buffer" : "xaf-me-tree-buffer xaf-me-tree-buffer-back")" inert="@(buffer != Front)" data-xaf-me-generation="@buffer.Generation">
+            <DxTreeList @ref="buffer.TreeList" aria-label="@ModelEditorTexts.ModelTree"
+                        Data="@buffer.Data"
+                        HasChildrenFieldName="@nameof(ModelEditorTreeItem.HasChildren)"
+                        ChildrenLoadingOnDemand="@LoadChildrenAsync"
+                        VirtualScrollingEnabled="true"
+                        FocusedRowEnabled="true"
+                        FocusedRowChanged="@OnFocusedRowChanged"
+                        SelectionMode="TreeListSelectionMode.Multiple"
+                        AllowSelectRowByClick="true"
+                        SelectedDataItems="@buffer.Selection"
+                        SelectedDataItemsChanged="@(items => OnSelectionChanged(buffer, items))"
+                        RowClick="@OnRowClick"
+                        AllowDragRows="@AllowDragRows"
+                        ItemsDropped="@(args => OnItemsDropped(buffer, args))"
+                        ContextMenus="@(FillContextMenu != null ? TreeListContextMenus.DataRow : TreeListContextMenus.None)"
+                        CustomizeContextMenu="@OnCustomizeContextMenu"
+                        SizeMode="SizeMode.Small"
+                        CssClass="xaf-me-treelist">
+                <Columns>
+                    <DxTreeListDataColumn FieldName="@nameof(ModelEditorTreeItem.Text)" AllowSort="false">
+                        <CellDisplayTemplate>
+                            @{
+                                ModelEditorTreeItem item = (ModelEditorTreeItem)context.DataItem;
+                            }
+                            <DxImage IconUrl="@GetImageUrl(item.ImageName)" CssClass="xaf-me-icon" />
+                            <span class="@(item.IsGroup ? "xaf-me-group" : item.IsModified ? "xaf-me-modified-node" : null)">@item.Text</span>
+                        </CellDisplayTemplate>
+                    </DxTreeListDataColumn>
+                </Columns>
+            </DxTreeList>
+        </div>
+    }
+</div>

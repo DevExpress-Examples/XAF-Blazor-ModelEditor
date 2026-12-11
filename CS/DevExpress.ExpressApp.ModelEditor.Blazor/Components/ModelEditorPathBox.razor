@@ -1,0 +1,9 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorPathBoxBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+@{ Rendering(); }
+<div class="xaf-me-path-keys" @onkeydown="@OnKeyDownAsync">
+    <DxTextBox @bind-Text="@BoxText" BindValueMode="BindValueMode.OnInput" NullText="@ModelEditorTexts.PathNullText" CssClass="xaf-me-path" />
+</div>
+<DxButton Text="@ModelEditorTexts.Go" RenderStyle="ButtonRenderStyle.Secondary" Click="@GoAsync" />

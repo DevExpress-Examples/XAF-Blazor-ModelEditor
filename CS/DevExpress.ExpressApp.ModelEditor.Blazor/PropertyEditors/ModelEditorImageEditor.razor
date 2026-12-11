@@ -1,0 +1,25 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorImageEditorBase
+@using DevExpress.Blazor.Internal
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+<div class="xaf-me-image-editor">
+    <div class="xaf-me-value-row">
+        @{
+            string url = GetImageUrl(Row.Text);
+        }
+        <span class="xaf-me-image-preview">
+            @if(!string.IsNullOrEmpty(url)) {
+                <DxImage IconUrl="@url" CssClass="xaf-me-icon" />
+            }
+        </span>
+        <DxTextBox Text="@Row.Text" aria-label="@Row.Name" TextChanged="@((string text) => Context.SetText(text))" BindValueMode="BindValueMode.OnLostFocus" SizeMode="SizeMode.Small" CssClass="xaf-me-value-text">
+            <Buttons>
+                <DxEditorButton IconCssClass="xaf-me-image-gallery-open" Tooltip="@ModelEditorTexts.Images" Click="@(_ => OpenPicker())" />
+            </Buttons>
+        </DxTextBox>
+    </div>
+    @if(PickerVisible) {
+        <ModelEditorImagePicker Context="@Context" Value="@Row.Text" Picked="@OnPicked" Closed="@ClosePicker" />
+    }
+</div>

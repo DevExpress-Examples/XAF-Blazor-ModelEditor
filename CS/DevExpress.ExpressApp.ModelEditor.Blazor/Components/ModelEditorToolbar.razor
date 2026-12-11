@@ -1,0 +1,27 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorToolbarBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+@{ Rendering(); }
+<DxToolbar>
+    <Items>
+        @foreach((ModelEditorCommandItem item, bool beginGroup) in ModelEditorCommands.Shown(Groups, State)) {
+            string text = item.Text();
+            if(item.Command == ModelEditorCommand.Add) {
+                <DxToolbarItem Tooltip="@item.Tooltip" AdaptiveText="@text" data-action-name="@text" IconUrl="@GetImageUrl(item.Image)" IconCssClass="xaf-toolbar-item-icon" Enabled="@item.IsEnabled(State)" BeginGroup="@beginGroup">
+                    <Items>
+                        @foreach(KeyValuePair<string, Type> pair in State.Commands.CreatableTypes) {
+                            Type type = pair.Value;
+                            <DxToolbarItem Text="@pair.Key" Click="@(_ => Add(type))" />
+                        }
+                    </Items>
+                </DxToolbarItem>
+            }
+            else {
+                ModelEditorCommand command = item.Command;
+                <DxToolbarItem Tooltip="@item.Tooltip" AdaptiveText="@text" data-xaf-me-shortcut="@item.Shortcut" data-action-name="@text" IconUrl="@GetImageUrl(item.Image)" IconCssClass="xaf-toolbar-item-icon"
+                               Enabled="@item.IsEnabled(State)" AdaptivePriority="@item.AdaptivePriority" BeginGroup="@beginGroup"
+                               Click="@(_ => Execute(command))" @attributes="@GetOwnParameters(item)" />
+            }
+        }
+    </Items>
+</DxToolbar>

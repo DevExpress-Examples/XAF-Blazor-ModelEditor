@@ -1,0 +1,90 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <PreserveCompilationContext>false</PreserveCompilationContext>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1507;NU1901;NU1902;NU1903;NU1904;DX1000;DX1001;DX1002</WarningsNotAsErrors>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Configurations>Debug;Release</Configurations>
+    <AssemblyName>DevExpress.ExpressApp.ModelEditor.Blazor.v26.2</AssemblyName>
+    <PackageId>DevExpress.ExpressApp.ModelEditor.Blazor</PackageId>
+    <RootNamespace>DevExpress.ExpressApp.ModelEditor.Blazor</RootNamespace>
+    <StaticWebAssetBasePath>_content/DevExpress.ExpressApp.ModelEditor.Blazor</StaticWebAssetBasePath>
+    <XafBinDir Condition=" '$(XafBin)' != '' ">$([MSBuild]::EnsureTrailingSlash('$(XafBin)'))</XafBinDir>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <DefineConstants>TRACE;DEBUG</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+    <DefineConstants>TRACE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="**\*.cs" Exclude="bin\**;obj\**" />
+    <Content Include="**\*.razor" Exclude="bin\**;obj\**" />
+    <Content Include="wwwroot\**\*.css" />
+    <Content Include="wwwroot\**\*.js" />
+    <EmbeddedResource Include="Model.DesignedDiffs.xafml" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="DevExtreme.AspNet.Data" />
+    <PackageReference Include="System.Drawing.Common" />
+  </ItemGroup>
+  <ItemGroup Condition=" '$(XafBin)' == '' ">
+    <PackageReference Include="DevExpress.Blazor" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.Blazor.Resources" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.Data" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.Drawing" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.Images" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.Images.Blazor" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.Printing.Core" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.Xpo" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.ExpressApp" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.Persistent.Base" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.ExpressApp.Security" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.ExpressApp.AspNetCore" VersionOverride="26.2.3" />
+    <PackageReference Include="DevExpress.ExpressApp.Blazor" VersionOverride="26.2.3" />
+  </ItemGroup>
+  <ItemGroup Condition=" '$(XafBin)' != '' ">
+    <Reference Include="DevExpress.Blazor.v26.2"><HintPath>$(XafBinDir)DevExpress.Blazor.v26.2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DevExpress.Blazor.Grid.v26.2"><HintPath>$(XafBinDir)DevExpress.Blazor.Grid.v26.2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DevExpress.Blazor.Resources.v26.2"><HintPath>$(XafBinDir)DevExpress.Blazor.Resources.v26.2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DevExpress.Data.v26.2"><HintPath>$(XafBinDir)DevExpress.Data.v26.2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DevExpress.Drawing.v26.2"><HintPath>$(XafBinDir)DevExpress.Drawing.v26.2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DevExpress.Images.v26.2"><HintPath>$(XafBinDir)DevExpress.Images.v26.2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DevExpress.Images.Blazor.v26.2"><HintPath>$(XafBinDir)DevExpress.Images.Blazor.v26.2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DevExpress.Printing.v26.2.Core"><HintPath>$(XafBinDir)DevExpress.Printing.v26.2.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DevExpress.Xpo.v26.2"><HintPath>$(XafBinDir)DevExpress.Xpo.v26.2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DevExpress.ExpressApp.v26.2"><HintPath>$(XafBinDir)DevExpress.ExpressApp.v26.2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DevExpress.Persistent.Base.v26.2"><HintPath>$(XafBinDir)DevExpress.Persistent.Base.v26.2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DevExpress.ExpressApp.Security.v26.2"><HintPath>$(XafBinDir)DevExpress.ExpressApp.Security.v26.2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DevExpress.ExpressApp.AspNetCore.v26.2"><HintPath>$(XafBinDir)DevExpress.ExpressApp.AspNetCore.v26.2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DevExpress.ExpressApp.Blazor.v26.2"><HintPath>$(XafBinDir)DevExpress.ExpressApp.Blazor.v26.2.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="CheckXafBin" BeforeTargets="ResolveAssemblyReferences" Condition=" '$(XafBin)' != '' ">
+    <Error Condition=" !Exists('$(XafBinDir)DevExpress.ExpressApp.Blazor.v26.2.dll') " Text="The DevExpress 26.2 assemblies are not in '$(XafBinDir)'. -p:XafBin must name the folder that holds them (Bin\NETCore of an XAF build); without it, the build uses the DevExpress NuGet packages." />
+  </Target>
+  <Target Name="CopyStaticFilesToDestinations" AfterTargets="Build">
+    <ItemGroup>
+      <ModelEditorWwwRootFiles Include="$(MSBuildProjectDirectory)\wwwroot\**\*.*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(OutDir)staticwebassets\DevExpress.ExpressApp.ModelEditor.Blazor\wwwroot" />
+    <Copy SourceFiles="@(ModelEditorWwwRootFiles)" DestinationFiles="$(OutDir)staticwebassets\DevExpress.ExpressApp.ModelEditor.Blazor\wwwroot\%(ModelEditorWwwRootFiles.RecursiveDir)%(ModelEditorWwwRootFiles.Filename)%(ModelEditorWwwRootFiles.Extension)" />
+  </Target>
+  <Target Name="DeployModelEditor" AfterTargets="CopyStaticFilesToDestinations" Condition=" '$(ModelEditorDeployDir)' != '' ">
+    <PropertyGroup>
+      <_ModelEditorDeployDir>$([MSBuild]::EnsureTrailingSlash('$(ModelEditorDeployDir)'))</_ModelEditorDeployDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <ModelEditorDeployFiles Include="$(TargetPath);$(OutDir)$(TargetName).pdb" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ModelEditorDeployFiles)" DestinationFolder="$(_ModelEditorDeployDir)" />
+    <RemoveDir Directories="$(_ModelEditorDeployDir)staticwebassets\DevExpress.ExpressApp.ModelEditor.Blazor\wwwroot" />
+    <Copy SourceFiles="@(ModelEditorWwwRootFiles)" DestinationFiles="$(_ModelEditorDeployDir)staticwebassets\DevExpress.ExpressApp.ModelEditor.Blazor\wwwroot\%(ModelEditorWwwRootFiles.RecursiveDir)%(ModelEditorWwwRootFiles.Filename)%(ModelEditorWwwRootFiles.Extension)" />
+  </Target>
+</Project>

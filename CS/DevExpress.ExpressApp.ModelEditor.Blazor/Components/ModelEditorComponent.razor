@@ -1,0 +1,174 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorComponentBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+@if(Presenter == null) {
+    <div class="xaf-me-access-error">@AccessError</div>
+}
+else {
+    <NavigationLock ConfirmExternalNavigation="@Presenter.IsModified" />
+    @if(DifferencesWindow is ModelEditorDifferencesWindow differences) {
+        <DxPopup Visible="true"
+                 VisibleChanged="@((bool visible) => { if(!visible) { DifferencesWindow = null; } })"
+                 HeaderText="@differences.Header"
+                 Width="min(56rem, 95vw)"
+                 CloseOnEscape="true"
+                 CloseOnOutsideClick="true"
+                 ShowFooter="true">
+            <BodyContentTemplate>
+                <ModelEditorDifferencesText @ref="DifferencesText" Window="@differences" Aspects="@Presenter.Aspects" Rows="24" ShowIn="@((string aspect) => ShowDifferencesIn(aspect))" />
+            </BodyContentTemplate>
+            <FooterContentTemplate>
+                <ModelEditorDifferencesFooter Window="@differences" Aspects="@Presenter.Aspects" InputId="xaf-me-differences-language"
+                                              ShowIn="@((string aspect) => ShowDifferencesIn(aspect))" Copy="@(() => CopyDifferencesAsync())" />
+            </FooterContentTemplate>
+        </DxPopup>
+    }
+    @if(MergeShown) {
+        <DxPopup Visible="true"
+                 VisibleChanged="@((bool visible) => { if(!visible) { CloseMerge(); } })"
+                 HeaderText="@ModelEditorTexts.MergeDifferences"
+                 Width="min(48rem, 95vw)"
+                 CloseOnEscape="@(!Merging)"
+                 ShowCloseButton="@(!Merging)"
+                 CloseOnOutsideClick="false"
+                 ShowFooter="true">
+            <BodyContentTemplate>
+                @if(Presenter.MergeOutcome.Error != null) {
+                    <div class="xaf-me-merge xaf-me-error" role="status">@Presenter.MergeOutcome.Error</div>
+                }
+                else if(Presenter.MergeOutcome.Result == null && Presenter.IsModified) {
+                    <div class="xaf-me-merge xaf-me-error" role="status">@ModelEditorTexts.MergeSaveFirst</div>
+                }
+                else if(Merging) {
+                    <div class="xaf-me-merge xaf-me-merge-running" role="status">
+                        <DxWaitIndicator Visible="true" />
+                        <div>@ModelEditorTexts.FormatMerging(MergeTarget?.ModuleName)</div>
+                    </div>
+                }
+                else if(Presenter.MergeOutcome.Result == null) {
+                    <div class="xaf-me-merge">
+                        <div>@ModelEditorTexts.MergeExplanation</div>
+                        <label for="xaf-me-merge-target">@ModelEditorTexts.MergeTarget</label>
+                        <DxComboBox TData="ModelEditorMergeTarget" TValue="ModelEditorMergeTarget" Data="@Presenter.MergeTargets" @bind-Value="@MergeTarget"
+                                    TextFieldName="@nameof(ModelEditorMergeTarget.ModuleName)" InputId="xaf-me-merge-target" />
+                        <div class="xaf-me-merge-file">@MergeTarget?.FileName</div>
+                    </div>
+                }
+                else {
+                    <div class="xaf-me-merge" role="status">
+                        <div>@ModelEditorTexts.FormatMergeDone(Presenter.MergeOutcome.Result.MergedNodes, MergeTarget?.ModuleName)</div>
+                        @if(Presenter.MergeOutcome.Notice != null) {
+                            <div>@Presenter.MergeOutcome.Notice</div>
+                        }
+                        @if(MergeStayedWindow is ModelEditorDifferencesWindow stayed) {
+                            <div>@ModelEditorTexts.MergeStayed</div>
+                            <ModelEditorDifferencesText @ref="MergeStayedText" Window="@stayed" Aspects="@Presenter.Aspects" Rows="16" ShowIn="@((string aspect) => ShowMergeStayedIn(aspect))" />
+                        }
+                    </div>
+                }
+            </BodyContentTemplate>
+            <FooterContentTemplate>
+                @if(Presenter.MergeOutcome.Result == null && Presenter.MergeOutcome.Error == null && !Presenter.IsModified) {
+                    <DxButton Text="@ModelEditorTexts.Merge" RenderStyle="ButtonRenderStyle.Primary" Enabled="@(MergeTarget != null && !Merging)" Click="@(() => MergeAsync())" CssClass="xaf-me-merge-run" />
+                }
+                @if(MergeStayedWindow is ModelEditorDifferencesWindow stayedLanguages) {
+                    <ModelEditorDifferencesFooter Window="@stayedLanguages" Aspects="@Presenter.Aspects" InputId="xaf-me-merge-stayed-language"
+                                                  ShowIn="@((string aspect) => ShowMergeStayedIn(aspect))" Copy="@(() => CopyMergeStayedAsync())" />
+                }
+                <DxButton Text="@ModelEditorTexts.CloseMerge" RenderStyle="ButtonRenderStyle.Secondary" Enabled="@(!Merging)" Click="@(() => CloseMerge())" />
+            </FooterContentTemplate>
+        </DxPopup>
+    }
+    <div class="xaf-me" @ref="RootElement">
+        <div class="xaf-me-toolbar">
+            <div class="xaf-me-commands">
+                <ModelEditorToolbar State="@ToolbarState" Execute="@ExecuteAsync" Add="@AddAsync" />
+            </div>
+            <div class="xaf-me-toolbar-right">
+                @if(Layers != null) {
+                    <DxComboBox @key="LayerBoxVersion" Data="@Layers" TextFieldName="Value" ValueFieldName="Key" Value="@EditedLayer" ValueChanged="@((string layerId) => OpenLayerAsync(layerId))"
+                                CssClass="xaf-me-layer" title="@ModelEditorTexts.LayerHint" />
+                }
+                <DxComboBox Data="@Presenter.Aspects" Value="@Presenter.CurrentAspect" ValueChanged="@(ModelEditorNoRender.Callback<string>(SetAspectAsync))" CssClass="xaf-me-aspect" />
+                <ModelEditorPathBox Text="@PathToGo" Language="@Presenter.CurrentAspect" Go="@GoToPathAsync" />
+            </div>
+        </div>
+        @if(LayerNotice != null) {
+            <div class="xaf-me-layer-notice" role="status">@LayerNotice</div>
+        }
+        <div class="xaf-me-body">
+            <div class="@(ShowModelTree ? "xaf-me-tree" : "xaf-me-tree xaf-me-hidden")">
+                <ModelEditorSearch Roots="@Presenter.SearchRoots" Matches="@Presenter.SearchMatches" Text="@Presenter.SearchText" Version="@Presenter.SearchVersion"
+                                   Outdated="@Presenter.IsSearchOutdated" ReadsModel="@Presenter.SearchReadsModel" SchemaFiltered="@Presenter.IsSchemaFiltered" GetSchema="@GetSearchSchema" IsChecked="@IsSchemaChecked"
+                                   Search="@(ModelEditorNoRender.Callback<string>(SearchAsync))" Closed="@(ModelEditorNoRender.Callback(CloseSearchAsync))"
+                                   ItemChosen="@(ModelEditorNoRender.Callback<ModelEditorSearchItem>(GoToSearchItemAsync))" CheckedChanged="@SetSchemaCheckedAsync" />
+                <ModelEditorTree @ref="Tree" Roots="@Presenter.Roots" FocusedItemChanged="@(ModelEditorNoRender.Callback<ModelEditorTreeItem>(OnFocusedItemChanged))"
+                                 SelectionChanged="@(ModelEditorNoRender.Callback<IReadOnlyList<ModelEditorTreeItem>>(OnSelectionChanged))"
+                                 AllowDragRows="@(!Presenter.ReadOnly)" ItemsDropped="@(ModelEditorNoRender.Callback<ModelEditorTreeDrop>(OnItemsDropped))" FillContextMenu="@FillTreeContextMenu" />
+            </div>
+            <div class="@(ShowModelTree ? "xaf-me-splitter" : "xaf-me-splitter xaf-me-hidden")" @ref="SplitterElement" role="separator"
+                 aria-orientation="vertical" aria-label="@ModelEditorTexts.TreeWidth" title="@ModelEditorTexts.TreeWidthHint" tabindex="0"></div>
+            @if(Preview!.Shows && Preview.Navigation != null && (Preview.Content == null || ShowNavigation)) {
+                <ErrorBoundary @key="Preview.NavigationKey">
+                    <ChildContent>
+                        <div class="xaf-sidebar sidebar xaf-me-navigation">@Preview.Navigation</div>
+                    </ChildContent>
+                    <ErrorContent Context="exception">
+                        @{ OnNavigationError(exception); }
+                        <div class="xaf-me-error">@Presenter.GetErrorText(exception)</div>
+                    </ErrorContent>
+                </ErrorBoundary>
+            }
+            @if(Preview.Shows) {
+                <div class="xaf-me-preview">
+                    @if(Preview.Content != null) {
+                        <ErrorBoundary @key="Preview.View">
+                            <ChildContent>
+                                <div class="main xaf-flex-auto d-flex flex-column h-100">@Preview.Content</div>
+                            </ChildContent>
+                            <ErrorContent Context="exception">
+                                @{ OnPreviewError(exception); }
+                                <div class="xaf-me-error">@Presenter.GetErrorText(exception)</div>
+                            </ErrorContent>
+                        </ErrorBoundary>
+                    }
+                    else if(Preview.Error != null) {
+                        <div class="xaf-me-error">@Preview.Error</div>
+                    }
+                </div>
+            }
+            else {
+                <ModelEditorPropertyPanel Rows="@Presenter.Rows" RowsKey="@Presenter.RowsKey" Hint="@PropertyPanelHint" HighlightedProperty="@Presenter.HighlightedProperty"
+                                          NodeDescription="@Presenter.NodeDescription" State="@PropertyPanelState" Editing="@this" />
+            }
+        </div>
+        <div class="xaf-me-status">
+            <span>@Presenter.Status</span>
+            @{
+                int targetCount = Presenter.TargetItems.Count;
+            }
+            @if(targetCount > 1) {
+                <span class="xaf-me-status-mark">@ModelEditorTexts.FormatSelectedNodes(targetCount)</span>
+            }
+            @if(Presenter.IsModified) {
+                <span class="xaf-me-status-mark">@ModelEditorTexts.Modified</span>
+            }
+            @if(Presenter.ReadOnly) {
+                <span class="xaf-me-status-mark">@ModelEditorTexts.ReadOnly</span>
+            }
+            @if(Presenter.ValidationMessageCount > 0) {
+                <span class="xaf-me-error">@ModelEditorTexts.FormatValidationMessages(Presenter.ValidationMessageCount)</span>
+            }
+            @if(Presenter.Message != null) {
+                <span role="status">@Presenter.Message</span>
+            }
+            @if(Presenter.Error != null) {
+                <span class="xaf-me-error" role="alert">@Presenter.Error</span>
+            }
+            @if(Presenter.SaveConflict) {
+                <DxButton Text="@ModelEditorTexts.Overwrite" RenderStyle="ButtonRenderStyle.Danger" SizeMode="SizeMode.Small" Click="@(_ => OverwriteAsync())" CssClass="xaf-me-overwrite" />
+            }
+        </div>
+    </div>
+}

@@ -1,0 +1,14 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorLookupEditorBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+<DxComboBox Data="@Items" aria-label="@Row.Name"
+            TextFieldName="@nameof(ModelEditorLookupItem.Text)"
+            Value="@Row.CurrentItem"
+            ValueChanged="@((ModelEditorLookupItem item) => OnItemChanged(item))"
+            DropDownVisibleChanged="@((bool visible) => OnDropDownVisibleChanged(visible))"
+            ReadOnly="@Row.IsReadOnly"
+            ListRenderMode="ListRenderMode.Virtual"
+            SearchMode="ListSearchMode.AutoSearch"
+            ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Never"
+            SizeMode="SizeMode.Small" />

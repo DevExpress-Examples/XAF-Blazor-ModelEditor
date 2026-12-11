@@ -1,0 +1,5 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorPropertyEditorBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+<DxMemo Text="@Row.Text" aria-label="@Row.Name" TextChanged="@((string text) => Context.SetText(text))" BindValueMode="BindValueMode.OnLostFocus" Rows="3" SizeMode="SizeMode.Small" />

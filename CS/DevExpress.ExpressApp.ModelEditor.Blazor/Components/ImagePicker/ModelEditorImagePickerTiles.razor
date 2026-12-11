@@ -1,0 +1,22 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorImagePickerTilesBase
+@using DevExpress.Blazor.Internal
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+@if(Row.IsFirst) {
+    <div class="xaf-me-gallery-group-title">@Row.Category<span class="xaf-me-gallery-group-count">@Row.CategoryItemCount</span></div>
+}
+<div class="xaf-me-gallery-tiles" data-category="@Row.Category">
+    @foreach(ModelEditorImagePickerItem item in Row.Items) {
+        string? url = Picker.Pictures.GetTileUrl(item);
+        <button type="button" class="@(Picker.IsSelected(item) ? "xaf-me-gallery-tile xaf-me-gallery-tile-selected" : "xaf-me-gallery-tile")" data-image="@item.Name" aria-label="@item.Name"
+                @onclick="@(() => Picker.Select(item))" @ondblclick="@(() => Picker.Pick(item))" @onkeydown="@(args => Picker.OnTileKeyDown(args, item))">
+            <span class="xaf-me-gallery-tile-content">
+                @if(!string.IsNullOrEmpty(url)) {
+                    <DxImage IconUrl="@url" CssClass="@Picker.Pictures.TileImageCssClass" />
+                }
+                <span class="xaf-me-gallery-tile-name">@item.Text</span>
+            </span>
+        </button>
+    }
+</div>

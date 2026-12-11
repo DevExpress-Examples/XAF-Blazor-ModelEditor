@@ -1,0 +1,44 @@
+﻿@namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal
+@inherits ModelEditorPropertyPanelBase
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+
+@{ Rendering(); }
+<div class="xaf-me-props">
+    <div class="xaf-me-props-scroll">
+        @if(Hint != null) {
+            <div class="xaf-me-hint">@Hint</div>
+        }
+        else {
+            string? category = null;
+            bool categoryCollapsed = false;
+            <div class="xaf-me-props-toolbar">
+                <DxToolbar ItemRenderStyleMode="ToolbarRenderStyleMode.Plain" SizeMode="SizeMode.Small" AdaptivityAutoHideRootItems="false">
+                    <Items>
+                        <DxToolbarItem Text="@ModelEditorTexts.Categorized" IconUrl="@GetImageUrl(ModelEditorImageNames.Categorized)" IconCssClass="xaf-toolbar-item-icon" GroupName="xaf-me-property-order" Checked="@PropertiesByCategory" Click="@(_ => SetPropertiesByCategory(true))" />
+                        <DxToolbarItem Text="@ModelEditorTexts.Alphabetical" IconUrl="@GetImageUrl(ModelEditorImageNames.Alphabetical)" IconCssClass="xaf-toolbar-item-icon" GroupName="xaf-me-property-order" Checked="@(!PropertiesByCategory)" Click="@(_ => SetPropertiesByCategory(false))" />
+                    </Items>
+                </DxToolbar>
+            </div>
+            <table class="xaf-me-table">
+                <tbody>
+                    @foreach(ModelEditorPropertyRow row in PropertyRows) {
+                        if(PropertiesByCategory && row.Category != category) {
+                            category = row.Category;
+                            string rowCategory = category;
+                            categoryCollapsed = IsCollapsed(rowCategory);
+                            <tr @key="@(RowsKey + "|category|" + rowCategory)" class="xaf-me-category" tabindex="0" aria-expanded="@(categoryCollapsed ? "false" : "true")"
+                                @onclick="@(() => ToggleCategory(rowCategory))" @onkeydown="@(e => OnCategoryKeyDown(e, rowCategory))">
+                                <td colspan="4"><span class="xaf-me-category-toggle">@(categoryCollapsed ? "▸" : "▾")</span>@rowCategory</td>
+                            </tr>
+                        }
+                        if(PropertiesByCategory && categoryCollapsed) {
+                            continue;
+                        }
+                        <ModelEditorPropertyTableRow @key="@(RowsKey + "|" + row.Name)" Row="@row" Highlighted="@(row.Name == HighlightedProperty)" Panel="@this" />
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+    <ModelEditorDescription @ref="Description" NodeDescription="@NodeDescription" RowsKey="@RowsKey" />
+</div>
