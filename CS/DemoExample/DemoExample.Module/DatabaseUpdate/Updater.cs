@@ -102,6 +102,9 @@ namespace DemoExample.Module.DatabaseUpdate
                 defaultRole.AddObjectPermissionFromLambda<ModelDifferenceAspect>(SecurityOperations.Read, a => a.IsSharedDiff, SecurityPermissionState.Allow);
                 defaultRole.AddTypePermissionsRecursively<ModelDifference>(SecurityOperations.Create, SecurityPermissionState.Allow);
                 defaultRole.AddTypePermissionsRecursively<ModelDifferenceAspect>(SecurityOperations.Create, SecurityPermissionState.Allow);
+                // The layer for all users (SharedModelDifferenceStore of the Blazor application)
+                defaultRole.AddObjectPermissionFromLambda<ModelDifference>(SecurityOperations.Read, d => d.UserId == "Shared", SecurityPermissionState.Allow);
+                defaultRole.AddObjectPermissionFromLambda<ModelDifferenceAspect>(SecurityOperations.Read, a => a.Owner.UserId == "Shared", SecurityPermissionState.Allow);
             }
             return defaultRole;
         }
