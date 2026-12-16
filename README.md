@@ -11,7 +11,7 @@ This example implements a Blazor Model Editor that allows users to modify the ap
 
 Run the **DemoExample** solution to try the Model Editor (use `Admin` or `User` with an empty password), or use the **DevExpress.ExpressApp.ModelEditor.Blazor** project to [add the editor to an application](#add-the-model-editor-to-an-application).
 
-> **This is a CTP (Community Technology Preview)**. The DevExpress product does not yet include the editor. This repository supplies source code that you must add to your application. Its behavior and API may change.
+> **This is a CTP (Community Technology Preview)** for early testing and feedback only. XAF v26.2 does not include this capability. It is also not ready for production use. Everything (API/behavior, etc.) is a subject to change.
 >
 > Once this capability is officially released, XAF application end users will need additional Client Access Licenses (CALs) to customize the Application Model/UI structure at runtime. The XAF Model Editor (both runtime and design-time versions) is primarily intended for developers. We consider deep changes to application structure/logic to be development activities (with or without AI assistance). We expect to update our End User License Agreement (EULA) before our v27.1 release.
 
@@ -35,10 +35,9 @@ The editor offers different capabilities depending on user role:
 
 ### Reference the Model Editor project
 
-1. Clone the repository.
-1. Place the `DevExpress.ExpressApp.ModelEditor.Blazor` folder next to the solution.
-1. Add the `DevExpress.ExpressApp.ModelEditor.Blazor.csproj` project to the solution.
-1. Add a project reference to `DevExpress.ExpressApp.ModelEditor.Blazor.csproj` from the Blazor application project (`SolutionName.Blazor.Server.csproj`).
+1. Clone the repository and copy the `DevExpress.ExpressApp.ModelEditor.Blazor` folder near your solution project folders.
+1. In Solution Explorer, right-click the **Solution** node and select **Add** > **Existing Project…** to add `DevExpress.ExpressApp.ModelEditor.Blazor.csproj` to your solution.
+1. Under the `SolutionName.Blazor.Server` project, right-click the **Dependencies** node and select **Add Project Reference…**. Select `DevExpress.ExpressApp.ModelEditor.Blazor` to add it as a project reference.
 
 ### Add the Required Model Editor Services to the Application
 
@@ -120,6 +119,23 @@ public sealed class SolutionNameBlazorModule : ModuleBase {
         protected override string GetCurrentUserId() => LayerId;
     }
     // ...
+}
+```
+
+Grant read permissions to user roles so that users can read model differences:
+
+```csharp
+public class Updater : ModuleUpdater {
+    // ...
+    PermissionPolicyRole CreateDefaultRole() {
+        PermissionPolicyRole defaultRole = ObjectSpace.FirstOrDefault<PermissionPolicyRole>(role => role.Name == "Default");
+        if (defaultRole == null) {
+            // The layer for all users (SharedModelDifferenceStore of the Blazor application)
+            defaultRole.AddObjectPermissionFromLambda<ModelDifference>(SecurityOperations.Read, d => d.UserId == "Shared", SecurityPermissionState.Allow);
+            defaultRole.AddObjectPermissionFromLambda<ModelDifferenceAspect>(SecurityOperations.Read, a => a.Owner.UserId == "Shared", SecurityPermissionState.Allow);
+        }
+        return defaultRole;
+    }
 }
 ```
 
