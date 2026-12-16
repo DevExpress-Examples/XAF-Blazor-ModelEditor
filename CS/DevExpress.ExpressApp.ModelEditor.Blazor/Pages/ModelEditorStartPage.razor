@@ -20,11 +20,9 @@
             <div class="xaf-me-start-project">@projects.ApplicationFolder</div>
             <div class="xaf-me-start-items">
                 <button type="button" class="xaf-me-start-item" @onclick="@(() => Open(string.Empty))">@ModelEditorTexts.DesignTimeRunApplication</button>
+                <button type="button" class="xaf-me-start-item" @onclick="@(() => Open(ModelEditorPageAddress.GetPageAddress(null, ModelEditorPageAddress.StartPagePath)))">@ModelEditorTexts.FormatDesignTimeEditUserSettings(userName)</button>
                 @if(editApplicationModel) {
-                    <button type="button" class="xaf-me-start-item" @onclick="@(() => Open(ModelEditorPageAddress.GetPageAddress(null, ModelEditorPageAddress.StartPagePath, ModelEditorPageTarget.ForLayer(ModelEditorLayer.ApplicationLayerId))))">@ModelEditorTexts.DesignTimeEditApplicationModel</button>
-                }
-                <button type="button" class="xaf-me-start-item" @onclick="@(() => Open(ModelEditorPageAddress.GetPageAddress(null, ModelEditorPageAddress.StartPagePath)))">@ModelEditorTexts.DesignTimeEditUserSettings</button>
-                @if(editApplicationModel) {
+                    <button type="button" class="xaf-me-start-item" @onclick="@(() => Open(ModelEditorPageAddress.GetPageAddress(null, ModelEditorPageAddress.StartPagePath, ModelEditorPageTarget.ForLayer(ModelEditorLayer.ApplicationLayerId))))">@ModelEditorTexts.FormatDesignTimeEditApplicationModel(applicationProject)</button>
                     @foreach(string module in projects.ModuleFolders.Keys.OrderBy(name => name, StringComparer.OrdinalIgnoreCase)) {
                         <button type="button" class="xaf-me-start-item" @onclick="@(() => Open(ModelEditorPageAddress.GetPageAddress(null, ModelEditorPageAddress.StartPagePath, ModelEditorPageTarget.ForModule(module))))">@ModelEditorTexts.FormatDesignTimeEditModuleModel(module)</button>
                     }
@@ -50,6 +48,8 @@
     ModelEditorProjects? projects;
     bool authenticated;
     bool editApplicationModel;
+    string? userName;
+    string applicationProject = string.Empty;
 
     protected override void OnInitialized() {
         base.OnInitialized();
@@ -60,6 +60,9 @@
         }
         projects = DesignTime.GetProjects(AuthenticationStateProvider);
         editApplicationModel = EditorOptions.Value.EnableApplicationModelEditing != false;
+        userName = PrincipalProvider.User is DevExpress.ExpressApp.Security.Authentication.Internal.IEmptyPrincipal ? null : PrincipalProvider.User?.Identity?.Name;
+        applicationProject = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name
+            ?? (projects != null ? System.IO.Path.GetFileName(System.IO.Path.TrimEndingDirectorySeparator(projects.ApplicationFolder)) : string.Empty);
     }
     void Open(string address) {
         NavigationManager.NavigateTo(address, forceLoad: true);

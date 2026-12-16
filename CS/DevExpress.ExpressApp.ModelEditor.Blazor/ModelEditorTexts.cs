@@ -166,12 +166,19 @@ namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal {
         public static string ModelSavedInEditor { get { return Get("ModelSavedInEditor", "The application model was changed in the Model Editor. Reload the page to see the changes; the layout and view settings changed on this page are not saved."); } }
         public static string ReloadPage { get { return Get("ReloadPage", "Reload"); } }
         public static string ReopenPage { get { return Get("ReopenPage", "This page was opened before you were allowed to edit the application model. Reload the page."); } }
-        public static string UserLayer { get { return Get("UserLayer", "My Settings"); } }
+        public static string UserLayer { get { return Get("UserLayer", "End-User Settings"); } }
+        public static string FormatUserLayer(string? userName) {
+            return string.IsNullOrEmpty(userName) ? UserLayer : Format("UserLayerOfUser", "End-User Settings ({0})", userName);
+        }
+        public static string UserLayerHint { get { return Get("UserLayerHint", "End-user model differences from the database (the last layer)."); } }
         public static string LayerHint { get { return Get("LayerHint", "The layer of the application model to edit"); } }
         public static string FormatSharedLayerNotice(string layer) {
             return Format("LayerNotice", "You are editing the '{0}' layer of the application model, which is shared by all users. They get the saved changes when they log on next time.", layer);
         }
-        public static string ApplicationLayer { get { return Get("ApplicationLayer", "Application"); } }
+        public static string SharedLayerHint { get { return Get("SharedLayerHint", "Shared model differences from the database (an interim layer before end-user settings). Applies immediately after login."); } }
+        public static string ApplicationLayer { get { return Get("ApplicationLayer", "Base Administrative Settings"); } }
+        public static string ApplicationLayerHint { get { return Get("ApplicationLayerHint", "Shared model differences from the database or Model.XAFML (the first layer). Requires application restart."); } }
+        public static string OtherApplicationLayerHint { get { return Get("OtherApplicationLayerHint", "Shared model differences. Requires application restart."); } }
         public static string FormatLayerAfterRestart(string layer) {
             return Format("LayerAfterRestart", "{0} (after restart)", layer);
         }
@@ -187,13 +194,17 @@ namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal {
         public static string FormatLayerRefused(string? layer) {
             return Format("LayerRefused", "You cannot edit the '{0}' layer of the application model. An administrator edits a layer the application loads for every user and a layer of the application's own; an administrator of a tenant edits only the layers for every user.", layer);
         }
-        public static string DesignTimeStartTitle { get { return Get("DesignTimeStartTitle", "Model Editor at design time"); } }
-        public static string DesignTimeRunApplication { get { return Get("DesignTimeRunApplication", "Run the application"); } }
-        public static string DesignTimeEditApplicationModel { get { return Get("DesignTimeEditApplicationModel", "Edit the application's model (Model.xafml of the project)"); } }
-        public static string DesignTimeEditUserSettings { get { return Get("DesignTimeEditUserSettings", "Edit my settings"); } }
+        public static string DesignTimeStartTitle { get { return Get("DesignTimeStartTitle", "Model Editor (Design-Time Mode)"); } }
+        public static string DesignTimeRunApplication { get { return Get("DesignTimeRunApplication", "Launch App"); } }
+        public static string FormatDesignTimeEditApplicationModel(string project) {
+            return Format("DesignTimeEditApplicationModel", "Edit the {0} Settings (Model.XAFML)", project);
+        }
+        public static string FormatDesignTimeEditUserSettings(string? userName) {
+            return Format("DesignTimeEditUserSettings", "Edit {0}", FormatUserLayer(userName));
+        }
         public static string DesignTimeOff { get { return Get("DesignTimeOff", "The Model Editor's design time is off. It is on for an application that runs from its project in the Development environment with ModelEditorOptions.EnableDesignTime set in its code."); } }
         public static string FormatDesignTimeEditModuleModel(string module) {
-            return Format("DesignTimeEditModuleModel", "Edit the model of the {0} module (Model.DesignedDiffs.xafml of its project)", module);
+            return Format("DesignTimeEditModuleModel", "Edit the {0} Settings (Model.DesignedDiffs.XAFML)", module);
         }
         public static string FormatModuleLayerNotice(string? module, string file) {
             return Format("ModuleLayerNotice", "You are editing the model of the {0} module: {1} in its project. The model holds the module and the modules it requires, so the application shows no previews of it. The application gets the saved changes after the module is built again and the server restarts.", module, file);

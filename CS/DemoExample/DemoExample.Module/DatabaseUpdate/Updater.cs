@@ -36,6 +36,7 @@ namespace DemoExample.Module.DatabaseUpdate
             // If a role doesn't exist in the database, create this role
             var defaultRole = CreateDefaultRole();
             var adminRole = CreateAdminRole();
+            var modelEditorRole = CreateModelEditorRole();
 
             ObjectSpace.CommitChanges(); //This line persists created object(s).
 
@@ -50,6 +51,8 @@ namespace DemoExample.Module.DatabaseUpdate
                 {
                     // Add the Users role to the user
                     user.Roles.Add(defaultRole);
+                    // Let the user edit the own settings in the Model Editor
+                    user.Roles.Add(modelEditorRole);
                 });
             }
 
@@ -83,6 +86,19 @@ namespace DemoExample.Module.DatabaseUpdate
             }
             return adminRole;
         }
+        // The Model Editor opens the user's own settings (End-User Settings) only for a user whose role has CanEditModel.
+        // It is a role of its own, to give to the users who need it; the Default role's permissions let them save the settings.
+        PermissionPolicyRole CreateModelEditorRole()
+        {
+            PermissionPolicyRole modelEditorRole = ObjectSpace.FirstOrDefault<PermissionPolicyRole>(r => r.Name == "Model Editors");
+            if (modelEditorRole == null)
+            {
+                modelEditorRole = ObjectSpace.CreateObject<PermissionPolicyRole>();
+                modelEditorRole.Name = "Model Editors";
+                modelEditorRole.CanEditModel = true;
+            }
+            return modelEditorRole;
+        }
         PermissionPolicyRole CreateDefaultRole()
         {
             PermissionPolicyRole defaultRole = ObjectSpace.FirstOrDefault<PermissionPolicyRole>(role => role.Name == "Default");
@@ -102,9 +118,9 @@ namespace DemoExample.Module.DatabaseUpdate
                 defaultRole.AddObjectPermissionFromLambda<ModelDifferenceAspect>(SecurityOperations.Read, a => a.IsSharedDiff, SecurityPermissionState.Allow);
                 defaultRole.AddTypePermissionsRecursively<ModelDifference>(SecurityOperations.Create, SecurityPermissionState.Allow);
                 defaultRole.AddTypePermissionsRecursively<ModelDifferenceAspect>(SecurityOperations.Create, SecurityPermissionState.Allow);
-                // The layer for all users (SharedModelDifferenceStore of the Blazor application)
-                defaultRole.AddObjectPermissionFromLambda<ModelDifference>(SecurityOperations.Read, d => d.UserId == "Shared", SecurityPermissionState.Allow);
-                defaultRole.AddObjectPermissionFromLambda<ModelDifferenceAspect>(SecurityOperations.Read, a => a.Owner.UserId == "Shared", SecurityPermissionState.Allow);
+                // The layer for all users (ExtraAdministrativeSettingsStore of the Blazor application)
+                defaultRole.AddObjectPermissionFromLambda<ModelDifference>(SecurityOperations.Read, d => d.UserId == "Extra Administrative Settings", SecurityPermissionState.Allow);
+                defaultRole.AddObjectPermissionFromLambda<ModelDifferenceAspect>(SecurityOperations.Read, a => a.Owner.UserId == "Extra Administrative Settings", SecurityPermissionState.Allow);
             }
             return defaultRole;
         }

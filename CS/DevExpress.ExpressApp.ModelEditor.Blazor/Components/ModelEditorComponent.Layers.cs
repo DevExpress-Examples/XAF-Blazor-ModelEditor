@@ -25,6 +25,9 @@ namespace DevExpress.ExpressApp.ModelEditor.Blazor.Internal {
             }
             EditedLayer = target.IsForEveryUser ? target.LayerId : layerBox.OwnLayer?.Id;
         }
+        private protected string? GetLayerToolTip(string? layerId) {
+            return layerBox?.Find(layerId)?.ToolTip;
+        }
         private protected int LayerBoxVersion { get; private set; }
         private protected async Task OpenLayerAsync(string? layerId) {
             ModelEditorLayerBox.Item? item = layerId == null || layerId == EditedLayer ? null : layerBox?.Find(layerId);
