@@ -23,12 +23,14 @@ namespace DemoExample.Blazor.Server
         void Application_CreateCustomUserModelDifferenceStore(object sender, CreateCustomModelDifferenceStoreEventArgs e)
         {
             XafApplication application = (XafApplication)sender;
-            // The "Extra Administrative Settings" layer of the Model Editor: settings for all users, loaded at each logon under the user's own.
+            // The "Extra Administrative Settings" Model Editor layer stores settings shared by all users.
+            // These settings are loaded at logon, on top of the current user's model.
             e.AddExtraDiffStore(ExtraAdministrativeSettingsStore.LayerId, new ExtraAdministrativeSettingsStore(application));
             e.Store = new ModelDifferenceDbStore(application, typeof(ModelDifference), false, "Blazor");
             e.Handled = true;
         }
-        // The settings of all users are kept in a record of their own, under a user id that no user has.
+        // Stores shared model settings in a separate database record associated with a user ID
+        // that is not assigned to any actual user.
         sealed class ExtraAdministrativeSettingsStore : ModelDifferenceDbStore
         {
             public const string LayerId = "Extra Administrative Settings";

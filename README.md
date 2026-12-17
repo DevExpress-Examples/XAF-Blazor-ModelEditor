@@ -59,7 +59,7 @@ builder.Services.AddXaf(builder.Configuration, xafBuilder => {
 
 The Model Editor is available at the `/ModelEditor` route in an application. To make its pages accessible, add the Model Editor module assembly to the route configuration in two places alongside the existing XAF Blazor assembly.
 
-**Routes.razor**
+**Routes.razor**:
 
 ```razor
 <Router AppAssembly="@typeof(Program).Assembly"
@@ -85,9 +85,14 @@ Run the application, log in, and open the **Tools** tab to see new actions.
 
 ![User Menu in the Model Editor](images/model-editor-added-menu.png)
 
-### Allow Administrators to Modify Shared Model Settings
+The **Model Layer** drop down specifies the model layer to which the editor applies changes. 
 
-The **Model Layer** drop down specifies the model layer to which the editor applies changes. This section explains how to extend the drop down items with the **Shared** layer. This option allows administrators to modify model layers that the application loads for all users.
+* **End-User Settings ({UserName})** — Defines model differences specific to the current end user. This is the final layer in the model customization hierarchy and takes precedence over settings defined in the preceding layers.
+* **Base Administrative Settings** — Defines shared model differences from the database or `Model.XAFML`. This is the first layer in the model customization hierarchy. Changes take effect after the application is restarted.
+
+### Add Additional Model Layer
+
+This section explains how to extend **Model Layer** items with the **Extra Administrative Settings** layer, which defines additional shared model differences from the database. This layer is applied after **Base Administrative Settings** and before **End-User Settings**. Changes take effect immediately upon login.
 
 ![User Menu in the Model Editor](images/model-editor-added-shared-menu.png)
 
@@ -103,18 +108,18 @@ public sealed class SolutionNameBlazorModule : ModuleBase {
 
     private void Application_CreateCustomUserModelDifferenceStore(object sender, CreateCustomModelDifferenceStoreEventArgs e) {
         XafApplication application = (XafApplication)sender;
-        // The "Shared" Model Editor layer stores settings shared by all users.
+        // The "Extra Administrative Settings" Model Editor layer stores settings shared by all users.
         // These settings are loaded at logon, on top of the current user's model.
-        e.AddExtraDiffStore(SharedModelDifferenceStore.LayerId, new SharedModelDifferenceStore(application));
+        e.AddExtraDiffStore(ExtraAdministrativeSettingsStore.LayerId, new ExtraAdministrativeSettingsStore(application));
         e.Store = new ModelDifferenceDbStore(application, typeof(ModelDifference), false, "Blazor");
         e.Handled = true;
     }
 
     // Stores shared model settings in a separate database record associated with a user ID
     // that is not assigned to any actual user.
-    sealed class SharedModelDifferenceStore : ModelDifferenceDbStore {
-        public const string LayerId = "Shared";
-        public SharedModelDifferenceStore(XafApplication application)
+    sealed class ExtraAdministrativeSettingsStore : ModelDifferenceDbStore {
+        public const string LayerId = "Extra Administrative Settings";
+        public ExtraAdministrativeSettingsStore(XafApplication application)
             : base(application, typeof(ModelDifference), false, "Blazor") { }
         protected override string GetCurrentUserId() => LayerId;
     }
@@ -130,9 +135,9 @@ public class Updater : ModuleUpdater {
     PermissionPolicyRole CreateDefaultRole() {
         PermissionPolicyRole defaultRole = ObjectSpace.FirstOrDefault<PermissionPolicyRole>(role => role.Name == "Default");
         if (defaultRole == null) {
-            // The layer for all users (SharedModelDifferenceStore of the Blazor application)
-            defaultRole.AddObjectPermissionFromLambda<ModelDifference>(SecurityOperations.Read, d => d.UserId == "Shared", SecurityPermissionState.Allow);
-            defaultRole.AddObjectPermissionFromLambda<ModelDifferenceAspect>(SecurityOperations.Read, a => a.Owner.UserId == "Shared", SecurityPermissionState.Allow);
+            // The layer for all users (ExtraAdministrativeSettingsStore of the Blazor application)
+            defaultRole.AddObjectPermissionFromLambda<ModelDifference>(SecurityOperations.Read, d => d.UserId == "Extra Administrative Settings", SecurityPermissionState.Allow);
+            defaultRole.AddObjectPermissionFromLambda<ModelDifferenceAspect>(SecurityOperations.Read, a => a.Owner.UserId == "Extra Administrative Settings", SecurityPermissionState.Allow);
         }
         return defaultRole;
     }
