@@ -11,16 +11,16 @@ This example implements a Blazor Model Editor that allows users to modify the ap
 
 Run the **DemoExample** solution to try the Model Editor (use `Admin` or `User` with an empty password), or use the **DevExpress.ExpressApp.ModelEditor.Blazor** project to [add the editor to an application](#add-the-model-editor-to-an-application).
 
-> **This is a CTP (Community Technology Preview)** for early testing and feedback only. XAF v26.2 does not include this capability. It is also not ready for production use. Everything (API/behavior, etc.) is a subject to change.
+> **This is a CTP (Community Technology Preview)** for early testing and feedback only. It is not included in XAF v26.2 and is not ready for production use. All APIs and behavior are subject to change.
 >
-> Once this capability is officially released, XAF application end users will need additional Client Access Licenses (CALs) to customize the Application Model/UI structure at runtime. The XAF Model Editor (both runtime and design-time versions) is primarily intended for developers. We consider deep changes to application structure/logic to be development activities (with or without AI assistance). We expect to update our End User License Agreement (EULA) before our v27.1 release.
+> Once this capability is officially released, XAF end users will need additional Client Access Licenses (CALs) to customize the Application Model or UI structure at runtime. The XAF Model Editor (runtime and design-time) is intended for developers. We consider deep changes to application structure or logic to be development activities, whether or not AI assists with them. We expect to update our End User License Agreement (EULA) before the v27.1 release.
 
 ![The Model Editor](images/model-editor-overview.png)
 ![The Model Editor](images/model-editor-overview2.png)
 
-The editor offers different capabilities depending on user role:
+The editor offers different capabilities depending on the user role:
 
-* **User** can open the editor from the **Tools** tab in the application and modify personal model settings. The user role must allow model editing through the `CanEditModel` permission.
+* **User** can open the editor from the **Tools** tab in the application and modify personal model settings. The user role must allow model editing through `CanEditModel` permissions.
 
   ![User Menu in the Model Editor](images/model-editor-user-menu.png)
 * **Administrator** can open the editor from the **Tools** tab in the application and modify personal model settings, shared model settings ([if enabled](#allow-administrators-to-modify-shared-model-settings)), settings for other users, and the application model.
@@ -41,7 +41,7 @@ The editor offers different capabilities depending on user role:
 
 ### Add the Required Model Editor Services to the Application
 
-Call `AddModelEditor` in the startup code for the Blazor application (`Program.cs` or `Startup.cs`). This method adds the Model Editor module and the required services:
+Call `AddModelEditor` in startup code for the Blazor application (`Program.cs` or `Startup.cs`). This method adds the Model Editor module and the required services:
 
 ```csharp
 using DevExpress.ExpressApp.Blazor.ApplicationBuilder;
