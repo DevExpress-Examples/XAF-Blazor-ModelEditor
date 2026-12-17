@@ -88,7 +88,11 @@ else {
             <div class="xaf-me-toolbar-right">
                 @if(Layers != null) {
                     <DxComboBox @key="LayerBoxVersion" Data="@Layers" TextFieldName="Value" ValueFieldName="Key" Value="@EditedLayer" ValueChanged="@((string layerId) => OpenLayerAsync(layerId))"
-                                CssClass="xaf-me-layer" title="@ModelEditorTexts.LayerHint" />
+                                CssClass="xaf-me-layer" title="@ModelEditorTexts.LayerHint">
+                        <ItemDisplayTemplate Context="item">
+                            <div title="@GetLayerToolTip(item.DataItem.Key)">@item.DisplayText</div>
+                        </ItemDisplayTemplate>
+                    </DxComboBox>
                 }
                 <DxComboBox Data="@Presenter.Aspects" Value="@Presenter.CurrentAspect" ValueChanged="@(ModelEditorNoRender.Callback<string>(SetAspectAsync))" CssClass="xaf-me-aspect" />
                 <ModelEditorPathBox Text="@PathToGo" Language="@Presenter.CurrentAspect" Go="@GoToPathAsync" />

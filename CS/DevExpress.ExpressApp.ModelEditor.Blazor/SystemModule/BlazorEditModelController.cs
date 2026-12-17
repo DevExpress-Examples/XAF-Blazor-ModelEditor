@@ -59,7 +59,7 @@ namespace DevExpress.ExpressApp.ModelEditor.Blazor.SystemModule {
             modelLayerAction.Items.Clear();
             if(layerBox != null) {
                 foreach(ModelEditorLayerBox.Item layer in layerBox.Items) {
-                    modelLayerAction.Items.Add(new ChoiceActionItem(layer.Id, layer.Caption, layer.Layer.IsOwnDifferences ? null : layer.Id));
+                    modelLayerAction.Items.Add(new ChoiceActionItem(layer.Id, layer.Caption, layer.Layer.IsOwnDifferences ? null : layer.Id) { ToolTip = layer.ToolTip });
                 }
                 ModelEditorLayerBox.Item? ownLayer = layerBox.OwnLayer;
                 if(ownLayer != null) {
